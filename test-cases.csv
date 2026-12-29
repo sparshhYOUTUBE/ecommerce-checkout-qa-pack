@@ -1,0 +1,75 @@
+Test ID,Module,Scenario,Preconditions,Steps,Expected Result,Priority,Type
+TC-CART-01,Cart,Subtotal for a single item,"Cart has 1 item priced ₹500, qty 1",Calculate subtotal,Subtotal = 500,P1,Functional
+TC-CART-02,Cart,Subtotal for multiple items,Items ₹500x2 and ₹250x1,Calculate subtotal,Subtotal = 1250,P1,Functional
+TC-CART-03,Cart,Empty cart subtotal,Cart is empty,Calculate subtotal,Subtotal = 0,P2,Boundary
+TC-CART-04,Cart,Minimum quantity 1 is accepted,Item qty = 1,Validate cart,"Cart valid, no errors",P1,Boundary
+TC-CART-05,Cart,Maximum quantity 5 is accepted,"Item qty = 5, stock 10",Validate cart,"Cart valid, no errors",P1,Boundary
+TC-CART-06,Cart,Quantity 6 exceeds per-item limit,"Item qty = 6, stock 10",Validate cart,Cart invalid with quantity error,P1,Boundary
+TC-CART-07,Cart,Quantity 0 is rejected,Item qty = 0,Validate cart,Cart invalid,P2,Negative
+TC-CART-08,Cart,Negative quantity is rejected,Item qty = -2,Validate cart,Cart invalid,P2,Negative
+TC-CART-09,Cart,Fractional quantity is rejected,Item qty = 2.5,Validate cart,Cart invalid,P2,Negative
+TC-CART-10,Cart,Quantity above available stock is rejected,"Item qty = 4, stock = 3",Validate cart,Cart invalid with stock error,P1,Negative
+TC-CART-11,Cart,Quantity exactly equal to stock is accepted,"Item qty = 3, stock = 3",Validate cart,Cart valid,P2,Boundary
+TC-CART-12,Cart,Decimal prices round to 2 decimals,Item ₹199.99 x 3,Calculate subtotal,Subtotal = 599.97,P2,Functional
+TC-DISC-01,Discount,WELCOME10 below ₹999 threshold,Subtotal ₹998.99,Apply WELCOME10,"Rejected, discount = 0, error shown",P1,Boundary
+TC-DISC-02,Discount,WELCOME10 at exact ₹999 threshold,Subtotal ₹999,Apply WELCOME10,"Accepted, discount = 99.90",P1,Boundary
+TC-DISC-03,Discount,WELCOME10 standard calculation,"Subtotal ₹1,000",Apply WELCOME10,Discount = 100,P1,Functional
+TC-DISC-04,Discount,WELCOME10 capped at ₹300,"Subtotal ₹5,000 (10% = 500)",Apply WELCOME10,Discount capped at 300,P1,Boundary
+TC-DISC-05,Discount,"FEST20 below ₹2,499 threshold","Subtotal ₹2,498.99",Apply FEST20,"Rejected, discount = 0",P1,Boundary
+TC-DISC-06,Discount,"FEST20 at exact ₹2,499 threshold","Subtotal ₹2,499",Apply FEST20,"Accepted, discount = 499.80",P1,Boundary
+TC-DISC-07,Discount,FEST20 capped at ₹800,"Subtotal ₹10,000 (20% = 2000)",Apply FEST20,Discount capped at 800,P1,Boundary
+TC-DISC-08,Discount,Unknown discount code,"Subtotal ₹2,000",Apply code BOGUS50,"Rejected with error, discount = 0",P2,Negative
+TC-DISC-09,Discount,Code is case-insensitive,"Subtotal ₹1,000",Apply code welcome10 (lowercase),"Accepted, discount = 100",P2,Functional
+TC-DISC-10,Discount,Code with surrounding spaces,"Subtotal ₹1,000","Apply code ""  WELCOME10  ""","Accepted, discount = 100",P3,Functional
+TC-DISC-11,Discount,No code entered,"Subtotal ₹1,000",Apply empty code,"Valid state, discount = 0, no error",P2,Functional
+TC-DISC-12,Discount,FREESHIP gives no price discount,Subtotal ₹300,Apply FREESHIP,"Accepted, discount = 0",P2,Functional
+TC-DEL-01,Delivery,Standard delivery below free threshold,Net amount ₹498.99,Calculate standard delivery,Delivery = 49,P1,Boundary
+TC-DEL-02,Delivery,Standard delivery free at exact ₹499,Net amount ₹499,Calculate standard delivery,Delivery = 0,P1,Boundary
+TC-DEL-03,Delivery,Standard delivery free above threshold,"Net amount ₹1,500",Calculate standard delivery,Delivery = 0,P1,Functional
+TC-DEL-04,Delivery,Discount pulls net amount below free threshold,"Subtotal ₹550, discount ₹100 (net 450)",Calculate standard delivery,Delivery = 49 (threshold uses net amount),P1,Functional
+TC-DEL-05,Delivery,Net amount exactly ₹499 after discount,"Subtotal ₹599, discount ₹100 (net 499)",Calculate standard delivery,Delivery = 0,P1,Boundary
+TC-DEL-06,Delivery,Express delivery flat charge above threshold,"Net amount ₹2,000",Calculate express delivery,Delivery = 99,P1,Functional
+TC-DEL-07,Delivery,Express delivery flat charge below threshold,Net amount ₹200,Calculate express delivery,Delivery = 99,P2,Functional
+TC-DEL-08,Delivery,FREESHIP makes standard delivery free below threshold,"Net amount ₹300, code FREESHIP",Calculate standard delivery,Delivery = 0,P1,Functional
+TC-DEL-09,Delivery,FREESHIP reduces express delivery to ₹50,"Net amount ₹300, code FREESHIP",Calculate express delivery,Delivery = 50,P2,Functional
+TC-DEL-10,Delivery,FREESHIP standard delivery above threshold stays free,"Net amount ₹1,000, code FREESHIP",Calculate standard delivery,Delivery = 0,P3,Functional
+TC-TOT-01,Order Total,Total with standard delivery charge,"Item ₹300 x1, standard delivery, card",Calculate total,Total = 349 (300 + 49),P1,Functional
+TC-TOT-02,Order Total,COD fee added,"Item ₹300 x1, standard delivery, COD",Calculate total,Total = 374 (300 + 49 + 25 COD fee),P1,Functional
+TC-TOT-03,Order Total,No COD fee for UPI,"Item ₹300 x1, standard delivery, UPI",Calculate total,"COD fee = 0, total = 349",P2,Functional
+TC-TOT-04,Order Total,Total with discount and free delivery,"Item ₹1,000 x1, WELCOME10, standard, card",Calculate total,"Total = 900 (1000 - 100, delivery free)",P1,Functional
+TC-TOT-05,Order Total,Total rounding with decimal prices,"Item ₹333.33 x3, standard, card",Calculate total,"Subtotal 999.99, delivery free, total = 999.99",P2,Boundary
+TC-TOT-06,Order Total,Invalid code does not change total and is flagged,"Item ₹1,000 x1, code BOGUS50, standard, card",Calculate total,"Discount = 0, total = 1000, code error reported",P2,Negative
+TC-ADDR-01,Address,Fully valid address accepted,All fields valid,Validate address,"Valid, no errors",P1,Functional
+TC-ADDR-02,Address,Name shorter than 3 characters,"Name = ""Ab""",Validate address,"Invalid, name error",P2,Boundary
+TC-ADDR-03,Address,Name containing digits,"Name = ""Sparsh123""",Validate address,"Invalid, name error",P3,Negative
+TC-ADDR-04,Address,Mobile with +91 prefix accepted,Phone = +919876543210,Validate address,Valid,P2,Functional
+TC-ADDR-05,Address,Mobile starting with 5 rejected,Phone = 5876543210,Validate address,"Invalid, phone error",P2,Negative
+TC-ADDR-06,Address,Mobile with 9 digits rejected,Phone = 987654321,Validate address,"Invalid, phone error",P2,Boundary
+TC-ADDR-07,Address,Mobile containing letters rejected,Phone = 98765abc10,Validate address,"Invalid, phone error",P3,Negative
+TC-ADDR-08,Address,Valid PIN code accepted,PIN = 302017,Validate address,Valid,P2,Functional
+TC-ADDR-09,Address,PIN code starting with 0 rejected,PIN = 012345,Validate address,"Invalid, PIN error",P2,Negative
+TC-ADDR-10,Address,PIN code with 5 digits rejected,PIN = 30201,Validate address,"Invalid, PIN error",P2,Boundary
+TC-ADDR-11,Address,Address line shorter than 10 characters,"Line = ""MG Road"" (7 chars)",Validate address,"Invalid, address error",P3,Boundary
+TC-ADDR-12,Address,Missing city rejected,City empty,Validate address,"Invalid, city error",P2,Negative
+TC-ADDR-13,Address,Missing state rejected,State empty,Validate address,"Invalid, state error",P2,Negative
+TC-PAY-01,Payment,Valid card accepted,"Card 4111 1111 1111 1111, expiry 12/30, CVV 123",Validate payment,Valid,P1,Functional
+TC-PAY-02,Payment,Card failing Luhn check rejected,Card 4111 1111 1111 1112,Validate payment,"Invalid, card error",P1,Negative
+TC-PAY-03,Payment,Card with 15 digits rejected,Card 4111 1111 1111 111,Validate payment,"Invalid, card error",P2,Boundary
+TC-PAY-04,Payment,Card number without spaces accepted,Card 4111111111111111,Validate payment,Valid,P3,Functional
+TC-PAY-05,Payment,Expired card rejected,"Expiry 01/25, today Dec 2026",Validate payment,"Invalid, expiry error",P1,Negative
+TC-PAY-06,Payment,Card expiring current month accepted,"Expiry 12/26, today 29 Dec 2026",Validate payment,Valid (valid through end of expiry month),P1,Boundary
+TC-PAY-07,Payment,Expiry month 13 rejected,Expiry 13/30,Validate payment,"Invalid, expiry error",P2,Negative
+TC-PAY-08,Payment,CVV with 2 digits rejected,CVV = 12,Validate payment,"Invalid, CVV error",P2,Boundary
+TC-PAY-09,Payment,CVV containing letters rejected,CVV = 12a,Validate payment,"Invalid, CVV error",P3,Negative
+TC-PAY-10,Payment,Valid UPI ID accepted,UPI = sparsh@okhdfc,Validate payment,Valid,P1,Functional
+TC-PAY-11,Payment,UPI ID without @ rejected,UPI = sparshokhdfc,Validate payment,"Invalid, UPI error",P2,Negative
+TC-PAY-12,Payment,COD needs no payment fields,"Method COD, no card/UPI fields",Validate payment,Valid,P1,Functional
+TC-PAY-13,Payment,Unknown payment method rejected,Method = BITCOIN,Validate payment,"Invalid, method error",P3,Negative
+TC-ORD-01,Order,Successful standard-delivery order,"Valid cart ₹1,000, valid address, valid card",Place order (standard),"Order CONFIRMED, total 1000, estimate 3-5 days",P1,Functional
+TC-ORD-02,Order,Successful express-delivery order,"Valid cart ₹1,000, valid address, valid card",Place order (express),"Order CONFIRMED, total 1099, estimate 1-2 days",P1,Functional
+TC-ORD-03,Order,Empty cart order blocked,"Cart empty, valid address/payment",Place order,Blocked with cart error,P1,Negative
+TC-ORD-04,Order,Invalid address blocks order,"Valid cart, PIN 012345, valid card",Place order,Blocked with address error,P1,Negative
+TC-ORD-05,Order,Invalid payment blocks order,"Valid cart/address, Luhn-failing card",Place order,Blocked with payment error,P1,Negative
+TC-ORD-06,Order,Quantity above limit blocks order,"Item qty 6, valid address/payment",Place order,Blocked with quantity error,P1,Negative
+TC-ORD-07,Order,Multiple problems reported together,Empty cart + invalid PIN + expired card,Place order,"Blocked, at least 3 errors reported at once",P2,Negative
+TC-ORD-08,Order,Order ID format,Valid everything,Place order and inspect ID,Order ID matches ORD- followed by 6 digits,P3,Functional
